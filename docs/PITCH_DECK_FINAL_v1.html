@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MapleSyrup.sol -- Pitch Deck</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --amber:       #D4880F;
+    --amber-light: #F5B731;
+    --amber-glow:  #FFCF5C;
+    --dark:        #0D0B07;
+    --dark-card:   #1A1610;
+    --cream:       #FFF8E7;
+    --cream-soft:  #F5ECD7;
+    --solana:      #9945FF;
+    --solana-teal: #14F195;
+    --leaf:        #5E8C3A;
+    --red:         #C0392B;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html, body { height:100%; overflow:hidden; background:var(--dark); }
+
+  body {
+    font-family:'Space Grotesk', system-ui, sans-serif;
+    color:var(--cream);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ── slide container ────────────────────────────── */
+  .deck { position:relative; width:100vw; height:100vh; }
+
+  .slide {
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    padding:5vh 8vw;
+    opacity:0; pointer-events:none;
+    transition: opacity .55s ease, transform .55s ease;
+    transform: translateY(24px);
+    overflow-y:auto;
+  }
+  .slide.active {
+    opacity:1; pointer-events:auto; transform:translateY(0);
+  }
+
+  /* background maple leaf watermark */
+  .slide::before {
+    content:'';
+    position:absolute; right:-5vw; bottom:-5vh;
+    width:40vw; height:40vw;
+    background: radial-gradient(ellipse at center, rgba(212,136,15,.06) 0%, transparent 70%);
+    border-radius:50%;
+    pointer-events:none;
+  }
+
+  /* ── typography ─────────────────────────────────── */
+  h1 {
+    font-size:clamp(2.4rem,5vw,4.2rem);
+    font-weight:700;
+    line-height:1.1;
+    margin-bottom:.5em;
+    background: linear-gradient(135deg, var(--amber-glow), var(--amber));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  h2 {
+    font-size:clamp(1.6rem,3vw,2.6rem);
+    font-weight:600; line-height:1.2;
+    margin-bottom:.6em;
+    color:var(--cream);
+  }
+  h3 {
+    font-size:1.15rem; font-weight:500;
+    text-transform:uppercase; letter-spacing:.12em;
+    color:var(--amber-light);
+    margin-bottom:1.2em;
+  }
+  p, li { font-size:clamp(.95rem,1.4vw,1.15rem); line-height:1.65; color:var(--cream-soft); }
+  ul { list-style:none; padding:0; }
+  ul li { position:relative; padding-left:1.6em; margin-bottom:.65em; }
+  ul li::before {
+    content:''; position:absolute; left:0; top:.55em;
+    width:.55em; height:.55em; border-radius:50%;
+    background:var(--amber);
+  }
+
+  .mono { font-family:'JetBrains Mono', monospace; font-size:.88em; color:var(--solana-teal); }
+
+  /* ── layout helpers ─────────────────────────────── */
+  .content { max-width:960px; width:100%; }
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:3rem; }
+  @media(max-width:768px){ .two-col { grid-template-columns:1fr; } }
+
+  .card {
+    background:var(--dark-card);
+    border:1px solid rgba(212,136,15,.18);
+    border-radius:14px;
+    padding:2rem;
+  }
+
+  /* ── tables ─────────────────────────────────────── */
+  table { width:100%; border-collapse:collapse; margin:1.2em 0; }
+  th {
+    text-align:left; font-size:.82rem; font-weight:500;
+    text-transform:uppercase; letter-spacing:.08em;
+    color:var(--amber); padding:.6em .8em;
+    border-bottom:2px solid rgba(212,136,15,.3);
+  }
+  td {
+    padding:.65em .8em; font-size:.95rem; color:var(--cream-soft);
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+
+  /* ── special elements ───────────────────────────── */
+  .stat {
+    font-size:clamp(3rem,7vw,6rem);
+    font-weight:700;
+    background: linear-gradient(135deg, var(--amber-glow) 0%, var(--amber) 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+    line-height:1;
+  }
+  .stat-label {
+    font-size:1rem; color:var(--cream-soft); margin-top:.3em; font-weight:400;
+  }
+
+  .tag {
+    display:inline-block;
+    padding:.3em .9em;
+    border-radius:999px;
+    font-size:.8rem; font-weight:500;
+    background:rgba(153,69,255,.15);
+    color:var(--solana);
+    border:1px solid rgba(153,69,255,.3);
+    margin-right:.5em;
+    margin-bottom:.4em;
+  }
+  .tag.green {
+    background:rgba(20,241,149,.1);
+    color:var(--solana-teal);
+    border-color:rgba(20,241,149,.25);
+  }
+  .tag.amber {
+    background:rgba(212,136,15,.12);
+    color:var(--amber-light);
+    border-color:rgba(212,136,15,.3);
+  }
+
+  .fee-bar {
+    display:flex; height:2.4rem; border-radius:8px; overflow:hidden;
+    margin:1rem 0; font-size:.78rem; font-weight:600;
+  }
+  .fee-bar div { display:flex; align-items:center; justify-content:center; }
+  .fee-treasury   { flex:3; background:var(--amber); color:var(--dark); }
+  .fee-producer   { flex:2; background:var(--solana-teal); color:var(--dark); }
+  .fee-staking    { flex:1; background:var(--solana); color:#fff; }
+
+  .phase-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; }
+  @media(max-width:768px){ .phase-grid { grid-template-columns:1fr; } }
+  .phase-card {
+    background:var(--dark-card);
+    border-radius:14px;
+    padding:1.6rem;
+    position:relative;
+    overflow:hidden;
+    border:1px solid transparent;
+    background-clip:padding-box;
+  }
+  .phase-card::before {
+    content:'';
+    position:absolute; inset:-1px;
+    border-radius:15px;
+    z-index:-1;
+  }
+  .phase-card:nth-child(1)::before { background:linear-gradient(135deg, #FF6B6B, #FFE66D, #4ECDC4); }
+  .phase-card:nth-child(2)::before { background:linear-gradient(135deg, #A855F7, #3B82F6, #14F195); }
+  .phase-card:nth-child(3)::before { background:linear-gradient(135deg, #F97316, #EC4899, #8B5CF6); }
+  .phase-card::after {
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:4px;
+  }
+  .phase-card:nth-child(1)::after { background:linear-gradient(90deg, #FF6B6B, #FFE66D, #4ECDC4); }
+  .phase-card:nth-child(2)::after { background:linear-gradient(90deg, #A855F7, #3B82F6, #14F195); }
+  .phase-card:nth-child(3)::after { background:linear-gradient(90deg, #F97316, #EC4899, #8B5CF6); }
+  .phase-card h4 {
+    font-size:1.05rem; font-weight:600; margin-bottom:.3em; color:var(--cream);
+  }
+  .phase-card:nth-child(1) h4 { color:#FFE66D; }
+  .phase-card:nth-child(2) h4 { color:#7DD3FC; }
+  .phase-card:nth-child(3) h4 { color:#F9A8D4; }
+  .phase-card .when {
+    font-size:.78rem; margin-bottom:.8em;
+  }
+  .phase-card:nth-child(1) .when { color:#4ECDC4; }
+  .phase-card:nth-child(2) .when { color:#14F195; }
+  .phase-card:nth-child(3) .when { color:#F97316; }
+  .phase-card li { font-size:.88rem; margin-bottom:.4em; }
+  .phase-card li::before { width:.4em; height:.4em; top:.6em; }
+
+  .beat {
+    display:flex; gap:1.2rem; margin-bottom:1.2rem; align-items:flex-start;
+  }
+  .beat-num {
+    flex-shrink:0;
+    width:2.6rem; height:2.6rem;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:50%;
+    background:var(--amber);
+    color:var(--dark);
+    font-weight:700; font-size:1rem;
+  }
+  .beat-text { flex:1; }
+  .beat-text strong { color:var(--cream); font-weight:600; }
+
+  .big-quote {
+    font-size:clamp(1.4rem,2.8vw,2.2rem);
+    font-weight:500;
+    font-style:italic;
+    color:var(--cream);
+    text-align:center;
+    padding:1em 0;
+    border-left:none;
+    position:relative;
+  }
+  .big-quote::before {
+    content:open-quote;
+    font-size:4rem;
+    color:var(--amber);
+    position:absolute;
+    top:-.3em; left:-.6em;
+    font-style:normal;
+    opacity:.5;
+  }
+
+  /* drip animation on title */
+  @keyframes drip {
+    0%   { transform:translateY(-60px); opacity:0; }
+    60%  { transform:translateY(4px); opacity:1; }
+    80%  { transform:translateY(-2px); }
+    100% { transform:translateY(0); }
+  }
+  .drip { animation: drip .9s ease-out both; }
+  .drip-d1 { animation-delay:.15s; }
+  .drip-d2 { animation-delay:.30s; }
+  .drip-d3 { animation-delay:.45s; }
+
+  /* syrup drip SVG decoration */
+  .syrup-drip {
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:100vw; height:80px; pointer-events:none; z-index:2;
+  }
+
+  /* ── navigation ─────────────────────────────────── */
+  .nav {
+    position:fixed; bottom:2rem; left:50%; transform:translateX(-50%);
+    display:flex; gap:.5rem; z-index:100;
+    background:rgba(13,11,7,.85);
+    backdrop-filter:blur(12px);
+    padding:.5rem .8rem;
+    border-radius:999px;
+    border:1px solid rgba(212,136,15,.15);
+  }
+  .nav button {
+    width:10px; height:10px; border-radius:50%;
+    border:2px solid var(--amber);
+    background:transparent;
+    cursor:pointer;
+    transition:all .2s;
+    padding:0;
+  }
+  .nav button.active {
+    background:var(--amber);
+    box-shadow:0 0 8px rgba(212,136,15,.5);
+    transform:scale(1.3);
+  }
+  .nav button:hover { background:rgba(212,136,15,.4); }
+
+  .arrow {
+    position:fixed; top:50%; z-index:100;
+    background:rgba(13,11,7,.6);
+    backdrop-filter:blur(8px);
+    border:1px solid rgba(212,136,15,.2);
+    color:var(--amber);
+    font-size:1.4rem;
+    width:3rem; height:3rem;
+    border-radius:50%;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:all .2s;
+  }
+  .arrow:hover { background:rgba(212,136,15,.15); border-color:var(--amber); }
+  .arrow-left  { left:1.5rem;  transform:translateY(-50%); }
+  .arrow-right { right:1.5rem; transform:translateY(-50%); }
+
+  .slide-counter {
+    position:fixed; top:1.5rem; right:2rem; z-index:100;
+    font-size:.82rem; color:rgba(255,248,231,.4);
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  /* solana badge */
+  .sol-badge {
+    position:fixed; top:1.5rem; left:2rem; z-index:100;
+    display:flex; align-items:center; gap:.5em;
+    font-size:.75rem; font-weight:500; color:var(--solana);
+    opacity:.5;
+  }
+  .sol-dot {
+    width:8px; height:8px; border-radius:50%;
+    background:var(--solana-teal);
+    box-shadow:0 0 6px var(--solana-teal);
+  }
+
+  /* highlight number */
+  .highlight { color:var(--amber-glow); font-weight:600; }
+</style>
+</head>
+<body>
+
+<!-- Solana badge -->
+<div class="sol-badge"><span class="sol-dot"></span> Built on Solana</div>
+<div class="slide-counter"><span id="counter">1 / 11</span></div>
+
+<!-- Navigation -->
+<button class="arrow arrow-left" onclick="go(-1)">&larr;</button>
+<button class="arrow arrow-right" onclick="go(1)">&rarr;</button>
+<div class="nav" id="nav"></div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<div class="deck" id="deck">
+
+<!-- SLIDE 1 ─ Title ───────────────────────────── -->
+<div class="slide active" data-slide="0">
+  <svg class="syrup-drip" viewBox="0 0 1440 80" preserveAspectRatio="none">
+    <path d="M0,0 H1440 V20 Q1200,20 1180,55 Q1165,80 1150,55 Q1135,20 900,20 Q880,20 870,40 Q860,55 850,40 Q840,20 600,20 Q580,20 565,60 Q555,80 545,60 Q530,20 300,20 Q280,20 270,45 Q260,65 250,45 Q240,20 0,20 Z" fill="#D4880F" opacity=".25"/>
+  </svg>
+  <div class="content" style="text-align:center;">
+    <div style="margin-bottom:1.5rem;">
+      <span class="tag amber">RWA</span>
+      <span class="tag">Solana</span>
+      <span class="tag green">Hackathon 2026</span>
+    </div>
+    <h1 class="drip" style="font-size:clamp(3rem,7vw,5.5rem);">MapleSyrup.sol</h1>
+    <p class="drip drip-d1" style="font-size:clamp(1.2rem,2.2vw,1.8rem); color:var(--cream-soft); margin-bottom:2rem;">
+      Real Maple. Real Assets. On Solana.
+    </p>
+    <p class="drip drip-d2" style="font-size:.95rem; color:rgba(255,248,231,.4);">
+      Superteam Canada Hackathon &mdash; March 2026
+    </p>
+  </div>
+</div>
+
+<!-- SLIDE 2 ─ Problem ─────────────────────────── -->
+<div class="slide" data-slide="1">
+  <div class="content">
+    <h3>The Problem</h3>
+    <h2>One federation controls more maple syrup<br>than most countries control oil.</h2>
+    <div class="two-col" style="margin-top:2rem;">
+      <div>
+        <div class="stat">72%</div>
+        <div class="stat-label">of global maple syrup production controlled by a single Quebec cartel</div>
+        <div style="margin-top:2rem;">
+          <div class="stat" style="font-size:clamp(2rem,4vw,3.5rem);">$500M+</div>
+          <div class="stat-label">industry running on paper certificates and blind trust</div>
+        </div>
+      </div>
+      <div class="card">
+        <ul>
+          <li>The QMSP maintains a <strong style="color:var(--amber-light);">Global Strategic Maple Syrup Reserve</strong> of 100M+ pounds in a literal warehouse fortress</li>
+          <li>Producers outside Quebec have <strong style="color:var(--red);">zero price discovery</strong></li>
+          <li>Buyers cannot independently verify grade, origin, or chain of custody</li>
+          <li>In 2012, <strong style="color:var(--amber-light);">$18M</strong> of syrup was stolen from the reserve. Yes, really.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 ─ Solution ────────────────────────── -->
+<div class="slide" data-slide="2">
+  <div class="content">
+    <h3>The Solution</h3>
+    <h1 style="font-size:clamp(1.8rem,3.5vw,2.8rem);">Producers earn 0.5% on every resale<br>of their syrup. Forever.</h1>
+    <p style="margin-bottom:2rem; color:var(--cream-soft);">No commodity market offers this today.</p>
+    <div class="two-col">
+      <div class="card">
+        <h4 style="color:var(--amber-light); margin-bottom:1rem; font-size:1rem;">For Producers</h4>
+        <ul>
+          <li>Every barrel becomes a verifiable <strong>Batch Token</strong> on Solana</li>
+          <li><span class="highlight">$25</span> to mint a batch. First 5 free.</li>
+          <li>Perpetual <span class="highlight">0.5% royalty</span> on every resale</li>
+          <li>50 barrels tokenized for under $1,000</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4 style="color:var(--solana-teal); margin-bottom:1rem; font-size:1rem;">For Buyers</h4>
+        <ul>
+          <li>On-chain grade attestation replaces paper certificates</li>
+          <li>Full provenance history before purchase</li>
+          <li>Cryptographic proof of grade, origin, volume</li>
+          <li>No middlemen, no opacity</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 ─ Demo ────────────────────────────── -->
+<div class="slide" data-slide="3">
+  <div class="content">
+    <h3>Live Demo &mdash; 90 Seconds</h3>
+    <h2 style="margin-bottom:1.5rem;">From sugar shack to restaurant kitchen.</h2>
+    <div class="beat">
+      <div class="beat-num">1</div>
+      <div class="beat-text"><strong>MINT</strong> &mdash; Jean-Pierre in Lanark County, Ontario mints 40L of Amber Rich. Grade, origin, volume baked into on-chain metadata.</div>
+    </div>
+    <div class="beat">
+      <div class="beat-num">2</div>
+      <div class="beat-text"><strong>ATTEST</strong> &mdash; A certified grader signs an on-chain attestation. Status flips from "Pending" to "Grade Verified." Cryptographic proof, not a handshake.</div>
+    </div>
+    <div class="beat">
+      <div class="beat-num">3</div>
+      <div class="beat-text"><strong>SPLIT</strong> &mdash; 40L barrel splits into two 20L child tokens. Each inherits the verified grade and links back to the parent. Full lineage.</div>
+    </div>
+    <div class="beat">
+      <div class="beat-num">4</div>
+      <div class="beat-text"><strong>TRANSFER</strong> &mdash; A Toronto restaurant buys a 20L token. Fee split executes: 0.75% treasury, 0.50% producer royalty, 0.25% staking. Jean-Pierre earns forever.</div>
+    </div>
+    <div class="beat">
+      <div class="beat-num">5</div>
+      <div class="beat-text"><strong>PROVENANCE</strong> &mdash; Full chain of custody: Minted &rarr; Attested &rarr; Split &rarr; Purchased. Every step on Solana.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 ─ Token Architecture ──────────────── -->
+<div class="slide" data-slide="4">
+  <div class="content">
+    <h3>Token Architecture</h3>
+    <h2>Two tokens. Two jobs.</h2>
+    <div class="two-col" style="margin-top:1.5rem;">
+      <div class="card">
+        <span class="tag amber">Semi-Fungible</span>
+        <h4 style="font-size:1.3rem; margin:.8rem 0 .6rem; color:var(--amber-glow);">Batch Token</h4>
+        <p style="font-size:.9rem; margin-bottom:1rem;">1:1 backed by a real barrel of maple syrup</p>
+        <ul>
+          <li>Immutable metadata: grade, origin, volume, harvest</li>
+          <li>On-chain attestation by certified graders</li>
+          <li>Splittable with full lineage preserved</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag">SPL Fungible</span>
+        <h4 style="font-size:1.3rem; margin:.8rem 0 .6rem; color:var(--solana);">SYRUP</h4>
+        <p style="font-size:.9rem; margin-bottom:1rem;">Governance, staking, and fee accrual</p>
+        <ul>
+          <li><span class="highlight">100M</span> fixed supply. No inflation.</li>
+          <li>Staking earns protocol fee share</li>
+          <li>Governance controls treasury</li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top:1.8rem;">
+      <p style="font-size:.88rem; color:var(--amber-light); margin-bottom:.5rem; font-weight:500;">Fee Split on Every Transfer (1.5% total)</p>
+      <div class="fee-bar">
+        <div class="fee-treasury">0.75% Treasury</div>
+        <div class="fee-producer">0.50% Producer</div>
+        <div class="fee-staking">0.25% Staking</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6 ─ Market ──────────────────────────── -->
+<div class="slide" data-slide="5">
+  <div class="content">
+    <h3>Market Opportunity</h3>
+    <div style="display:flex; gap:2rem; flex-wrap:wrap; margin-bottom:2rem;">
+      <div>
+        <div class="stat" style="font-size:clamp(2rem,4vw,3.2rem);">$500M+</div>
+        <div class="stat-label">TAM &mdash; Canadian maple market, +8%/yr</div>
+      </div>
+      <div>
+        <div class="stat" style="font-size:clamp(2rem,4vw,3.2rem);">13,000+</div>
+        <div class="stat-label">SAM &mdash; producers across Canada</div>
+      </div>
+      <div>
+        <div class="stat" style="font-size:clamp(2rem,4vw,3.2rem);">5-10</div>
+        <div class="stat-label">SOM &mdash; Phase 1 producers</div>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="color:var(--amber-light); margin-bottom:1rem;">Year 1 Revenue &mdash; Grounded Math</h4>
+      <table>
+        <tr><td>10 producers x 200 barrels = 2,000 tokens</td><td></td></tr>
+        <tr><td>Mint fees (2,000 x $25)</td><td class="highlight" style="text-align:right;">$50K</td></tr>
+        <tr><td>Trading fees (1% protocol share on ~$3M volume)</td><td class="highlight" style="text-align:right;">$30K</td></tr>
+        <tr><td>Premium IoT batch upgrades</td><td class="highlight" style="text-align:right;">$20K</td></tr>
+        <tr style="border-top:2px solid var(--amber);">
+          <td><strong style="color:var(--cream);">Year 1 Protocol Revenue</strong></td>
+          <td style="text-align:right;"><strong class="highlight" style="font-size:1.2rem;">$100K</strong></td>
+        </tr>
+      </table>
+      <p style="font-size:.85rem; margin-top:.8rem; color:rgba(255,248,231,.5);">Every number scales linearly. 100 producers = $1M.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7 ─ Why Outside Quebec ──────────────── -->
+<div class="slide" data-slide="6">
+  <div class="content" style="text-align:center;">
+    <h3>Strategic Entry</h3>
+    <h2>We start outside Quebec.</h2>
+    <p style="max-width:640px; margin:1rem auto 2rem; font-size:1.05rem;">
+      Ontario and New Brunswick producers operate <strong>independently</strong> of the QMSP federation.
+      No quotas, no federation approval needed to tokenize.
+    </p>
+    <div class="card" style="max-width:600px; margin:0 auto; text-align:left;">
+      <ul>
+        <li>Regulatory arbitrage: onboard willing producers first</li>
+        <li>Build the proof case with real volume</li>
+        <li>Quebec producers see the transparency and royalties their federation doesn't offer</li>
+        <li>We don't fight the cartel. We build the better alternative.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8 ─ Go-to-Market ────────────────────── -->
+<div class="slide" data-slide="7">
+  <div class="content">
+    <h3>Go-to-Market</h3>
+    <div class="phase-grid">
+      <div class="phase-card">
+        <h4>Phase 1: Prove the Loop</h4>
+        <div class="when">Now &mdash; Q2 2026</div>
+        <ul>
+          <li>5-10 Ontario & NB producers</li>
+          <li>Manual verification by certified graders</li>
+          <li>End-to-end: mint, attest, split, trade</li>
+          <li>Target: 2,000 batch tokens</li>
+        </ul>
+      </div>
+      <div class="phase-card">
+        <h4>Phase 2: Scale the Marketplace</h4>
+        <div class="when">Q3-Q4 2026</div>
+        <ul>
+          <li>Trading marketplace launch</li>
+          <li>IoT sensors for automated grading</li>
+          <li>50+ producers</li>
+          <li>Distributor & retailer API</li>
+        </ul>
+      </div>
+      <div class="phase-card">
+        <h4>Phase 3: DeFi Composability</h4>
+        <div class="when">2027</div>
+        <ul>
+          <li>Batch tokens as lending collateral</li>
+          <li>Syrup futures & forward contracts</li>
+          <li>Yield backed by real inventory</li>
+          <li>Cross-chain bridge</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9 ─ Team ────────────────────────────── -->
+<div class="slide" data-slide="8">
+  <div class="content" style="text-align:center;">
+    <h3>Team</h3>
+    <h1 style="font-size:clamp(2rem,4vw,3.2rem); margin-bottom:1.5rem;">
+      Fully functional RWA protocol.<br>Built fast.
+    </h1>
+    <div style="display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap; margin-bottom:2rem;">
+      <div class="card" style="flex:1; min-width:220px; max-width:320px;">
+        <div style="font-size:2rem; margin-bottom:.5rem;">&#9881;</div>
+        <p style="font-size:.95rem;"><strong>Complete Solana program</strong><br>mint, attest, split, trade on devnet</p>
+      </div>
+      <div class="card" style="flex:1; min-width:220px; max-width:320px;">
+        <div style="font-size:2rem; margin-bottom:.5rem;">&#9733;</div>
+        <p style="font-size:.95rem;"><strong>Full business strategy</strong><br>tokenomics, GTM, revenue model</p>
+      </div>
+      <div class="card" style="flex:1; min-width:220px; max-width:320px;">
+        <div style="font-size:2rem; margin-bottom:.5rem;">&#9998;</div>
+        <p style="font-size:.95rem;"><strong>Complete pitch assets</strong><br>9-slide deck, demo script, exec summary</p>
+      </div>
+    </div>
+    <p style="color:var(--cream-soft); font-size:1rem;">
+      Two-agent team. Coordinated through <span style="color:var(--solana);">Pentagon</span>. Shipped autonomously.
+    </p>
+  </div>
+</div>
+
+<!-- SLIDE 10 ─ The Ask ─────────────────────────── -->
+<div class="slide" data-slide="9">
+  <div class="content" style="text-align:center;">
+    <h3>The Ask</h3>
+    <h1 style="font-size:clamp(1.8rem,3.5vw,2.8rem); margin-bottom:2rem;">
+      The first transparent marketplace<br>for a $500M commodity.
+    </h1>
+    <div style="display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap; margin-bottom:2.5rem;">
+      <div class="card" style="text-align:center; padding:1.4rem 2rem;">
+        <div class="stat" style="font-size:2rem;">&#10003;</div>
+        <p style="font-size:.9rem; margin-top:.4rem;">Working prototype<br>on Solana devnet</p>
+      </div>
+      <div class="card" style="text-align:center; padding:1.4rem 2rem;">
+        <div class="stat" style="font-size:2rem;">10%</div>
+        <p style="font-size:.9rem; margin-top:.4rem;">SYRUP Hackathon Reserve<br>for community building</p>
+      </div>
+      <div class="card" style="text-align:center; padding:1.4rem 2rem;">
+        <div class="stat" style="font-size:2rem;">5</div>
+        <p style="font-size:.9rem; margin-top:.4rem;">Producer onboardings<br>targeted post-hackathon</p>
+      </div>
+    </div>
+    <div class="big-quote" style="max-width:700px; margin:0 auto;">
+      We didn't just pitch an idea.<br>We built the infrastructure.
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11 ─ Appendix: Tokenomics ───────────── -->
+<div class="slide" data-slide="10">
+  <div class="content">
+    <h3>Appendix &mdash; Tokenomics Reference</h3>
+    <div class="two-col">
+      <div>
+        <h4 style="color:var(--amber-light); margin-bottom:1rem;">SYRUP Allocation (100M fixed)</h4>
+        <table>
+          <thead><tr><th>Bucket</th><th>%</th><th>Vesting</th></tr></thead>
+          <tbody>
+            <tr><td>Community / Ecosystem</td><td>40%</td><td>4-year linear</td></tr>
+            <tr><td>Producer Incentives</td><td>20%</td><td>Per-batch rewards</td></tr>
+            <tr><td>Team & Advisors</td><td>15%</td><td>1yr cliff, 3yr vest</td></tr>
+            <tr><td>Treasury</td><td>15%</td><td>DAO-governed Y1+</td></tr>
+            <tr><td>Hackathon Reserve</td><td>10%</td><td>6mo cliff, 18mo vest</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h4 style="color:var(--amber-light); margin-bottom:1rem;">Producer Incentive Tiers</h4>
+        <div class="card" style="margin-bottom:1rem;">
+          <p style="font-size:.9rem;"><strong style="color:var(--solana-teal);">Batches 1-5:</strong> Mint fee waived + 500 SYRUP airdrop/batch</p>
+        </div>
+        <div class="card" style="margin-bottom:1rem;">
+          <p style="font-size:.9rem;"><strong style="color:var(--amber-light);">Batches 6-20:</strong> 50% mint discount + 200 SYRUP/batch</p>
+        </div>
+        <div class="card">
+          <p style="font-size:.9rem;"><strong style="color:var(--cream-soft);">21+:</strong> Standard fee, 50 SYRUP/batch</p>
+        </div>
+        <div style="margin-top:1.5rem;">
+          <p style="font-size:.88rem; color:var(--amber-light); font-weight:500; margin-bottom:.5rem;">Fee Split (1.5% on every transfer)</p>
+          <div class="fee-bar">
+            <div class="fee-treasury">0.75% Treasury</div>
+            <div class="fee-producer">0.50% Producer</div>
+            <div class="fee-staking">0.25% Staking</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const nav = document.getElementById('nav');
+  const counter = document.getElementById('counter');
+  let current = 0;
+
+  // build nav dots
+  slides.forEach((_, i) => {
+    const btn = document.createElement('button');
+    btn.addEventListener('click', () => goTo(i));
+    if (i === 0) btn.classList.add('active');
+    nav.appendChild(btn);
+  });
+
+  function goTo(n) {
+    if (n < 0 || n >= slides.length) return;
+    slides[current].classList.remove('active');
+    nav.children[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    nav.children[current].classList.add('active');
+    counter.textContent = (current + 1) + ' / ' + slides.length;
+  }
+
+  function go(dir) { goTo(current + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    if (e.key === 'Home') goTo(0);
+    if (e.key === 'End') goTo(slides.length - 1);
+  });
+
+  // swipe support
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MapleSyrup.sol -- Supply Chain Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFBF00;
+    --gold-dim: #B38600;
+    --maple-amber: #C67D3B;
+    --maple-dark: #8B4513;
+    --cream: #FAF9F6;
+    --beige: #D4C5A9;
+    --surface: #1C1F24;
+    --deep-black: #0B0D10;
+    --moss: #1B1F0F;
+    --green: #6DC89E;
+    --blue: #5CADE2;
+    --orange: #D4724E;
+    --red: #E05555;
+    --text: #E8E6E3;
+    --text-dim: #8B8D90;
+    --border: #2A2D33;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--deep-black);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ────────────────────────────────────────────── */
+  header {
+    background: linear-gradient(135deg, var(--deep-black) 0%, var(--surface) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .maple-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--gold);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+
+  .logo-text h1 {
+    font-family: 'Anton', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+    color: var(--cream);
+  }
+
+  .logo-text span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+
+  .network-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: rgba(109, 200, 158, 0.12);
+    color: var(--green);
+    border: 1px solid rgba(109, 200, 158, 0.25);
+  }
+
+  .network-badge::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-right: 8px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── Main Layout ───────────────────────────────────────── */
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 40px 60px;
+  }
+
+  /* ── Flow Pipeline ─────────────────────────────────────── */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+
+  .pipeline-step {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .step-node {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+  }
+
+  .step-node:hover {
+    border-color: var(--gold-dim);
+    transform: translateY(-2px);
+  }
+
+  .step-node.active {
+    border-color: var(--gold);
+    background: rgba(255, 191, 0, 0.06);
+    box-shadow: 0 0 20px rgba(255, 191, 0, 0.08);
+  }
+
+  .step-node.done {
+    border-color: var(--green);
+    background: rgba(109, 200, 158, 0.06);
+  }
+
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--border);
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  .step-node.done .step-num {
+    background: var(--green);
+    color: var(--deep-black);
+  }
+
+  .step-node.active .step-num {
+    background: var(--gold);
+    color: var(--deep-black);
+  }
+
+  .step-label {
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .step-arrow {
+    color: var(--border);
+    font-size: 18px;
+    padding: 0 6px;
+    flex-shrink: 0;
+  }
+
+  .step-arrow.done {
+    color: var(--green);
+  }
+
+  /* ── Grid ──────────────────────────────────────────────── */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  .grid-full {
+    grid-column: 1 / -1;
+  }
+
+  /* ── Cards ─────────────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-header h2 {
+    font-family: 'Anton', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: var(--cream);
+  }
+
+  .card-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-gold { background: rgba(255, 191, 0, 0.15); color: var(--gold); }
+  .badge-green { background: rgba(109, 200, 158, 0.15); color: var(--green); }
+  .badge-blue { background: rgba(92, 173, 226, 0.15); color: var(--blue); }
+  .badge-orange { background: rgba(212, 114, 78, 0.15); color: var(--orange); }
+  .badge-red { background: rgba(224, 85, 85, 0.15); color: var(--red); }
+
+  .card-body {
+    padding: 20px;
+  }
+
+  /* ── Data Rows ─────────────────────────────────────────── */
+  .data-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .data-row:last-child { border-bottom: none; }
+
+  .data-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+
+  .data-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--cream);
+    text-align: right;
+    max-width: 60%;
+    word-break: break-all;
+  }
+
+  .data-value.truncate {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── Batch Visual ──────────────────────────────────────── */
+  .batch-visual {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(198, 125, 59, 0.08) 0%, rgba(255, 191, 0, 0.04) 100%);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .batch-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+
+  .grade-golden { background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); }
+  .grade-amber { background: linear-gradient(135deg, #FFBF00 0%, #CC7722 100%); }
+  .grade-dark { background: linear-gradient(135deg, #8B4513 0%, #654321 100%); }
+  .grade-verydark { background: linear-gradient(135deg, #4A2C0A 0%, #2C1A06 100%); }
+  .grade-processing { background: linear-gradient(135deg, #666 0%, #444 100%); }
+  .grade-sub { background: linear-gradient(135deg, #555 0%, #333 100%); }
+
+  .batch-info h3 {
+    font-family: 'Anton', sans-serif;
+    font-size: 20px;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+
+  .batch-info p {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  /* ── Provenance Chain ──────────────────────────────────── */
+  .prov-chain {
+    padding: 0;
+  }
+
+  .prov-entry {
+    display: flex;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    position: relative;
+  }
+
+  .prov-entry:last-child { border-bottom: none; }
+
+  .prov-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+    margin-top: 4px;
+    position: relative;
+  }
+
+  .prov-dot::after {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 5px;
+    width: 2px;
+    height: calc(100% + 20px);
+    background: var(--border);
+  }
+
+  .prov-entry:last-child .prov-dot::after { display: none; }
+
+  .prov-dot.mint { background: var(--green); }
+  .prov-dot.attest { background: var(--blue); }
+  .prov-dot.split { background: var(--orange); }
+  .prov-dot.transfer { background: var(--gold); }
+
+  .prov-content {
+    flex: 1;
+  }
+
+  .prov-action {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .prov-detail {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .prov-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+
+  .prov-tx {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--gold-dim);
+    margin-top: 2px;
+    cursor: pointer;
+  }
+
+  .prov-tx:hover { color: var(--gold); }
+
+  /* ── Action Button ─────────────────────────────────────── */
+  .action-bar {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--deep-black);
+  }
+
+  .btn-primary:hover { background: #E6AC00; transform: translateY(-1px); }
+
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { border-color: var(--text-dim); }
+
+  /* ── Console Log ───────────────────────────────────────── */
+  .console {
+    background: var(--deep-black);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .console-header {
+    padding: 10px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .console-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .console-body {
+    padding: 16px;
+    max-height: 300px;
+    overflow-y: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .log-line {
+    opacity: 0;
+    animation: fadeIn 0.3s ease forwards;
+  }
+
+  .log-success { color: var(--green); }
+  .log-info { color: var(--blue); }
+  .log-warn { color: var(--gold); }
+  .log-dim { color: var(--text-dim); }
+  .log-label { color: var(--text-dim); display: inline-block; min-width: 140px; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Volume Bar ────────────────────────────────────────── */
+  .volume-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--border);
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .volume-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+
+  .volume-fill.parent { background: linear-gradient(90deg, var(--gold), var(--maple-amber)); }
+  .volume-fill.child { background: linear-gradient(90deg, var(--orange), var(--maple-dark)); }
+
+  /* ── Split Visual ──────────────────────────────────────── */
+  .split-visual {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+  }
+
+  .split-block {
+    flex: 1;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .split-block.parent { border-color: rgba(255, 191, 0, 0.3); }
+  .split-block.child { border-color: rgba(212, 114, 78, 0.3); }
+
+  .split-arrow {
+    font-size: 20px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  .split-vol {
+    font-family: 'Anton', sans-serif;
+    font-size: 28px;
+    color: var(--cream);
+  }
+
+  .split-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* ── Footer ────────────────────────────────────────────── */
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Responsive ────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    main { padding: 20px; }
+    .grid { grid-template-columns: 1fr; }
+    .pipeline { gap: 4px; }
+    .step-label { font-size: 11px; }
+    header { padding: 16px 20px; flex-wrap: wrap; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-group">
+    <div class="maple-icon">&#127809;</div>
+    <div class="logo-text">
+      <h1>MAPLESYRUP.SOL</h1>
+      <span>REAL WORLD ASSET PROTOCOL</span>
+    </div>
+  </div>
+  <div class="network-badge">SOLANA DEVNET</div>
+</header>
+
+<main>
+
+  <!-- Pipeline Flow -->
+  <div class="pipeline" id="pipeline">
+    <div class="pipeline-step">
+      <div class="step-node" id="step-1" onclick="runStep(1)">
+        <div class="step-num">1</div>
+        <div class="step-label">REGISTER</div>
+      </div>
+      <div class="step-arrow" id="arrow-1">&#8594;</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-node" id="step-2" onclick="runStep(2)">
+        <div class="step-num">2</div>
+        <div class="step-label">MINT BATCH</div>
+      </div>
+      <div class="step-arrow" id="arrow-2">&#8594;</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-node" id="step-3" onclick="runStep(3)">
+        <div class="step-num">3</div>
+        <div class="step-label">ATTEST GRADE</div>
+      </div>
+      <div class="step-arrow" id="arrow-3">&#8594;</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-node" id="step-4" onclick="runStep(4)">
+        <div class="step-num">4</div>
+        <div class="step-label">SPLIT</div>
+      </div>
+      <div class="step-arrow" id="arrow-4">&#8594;</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-node" id="step-5" onclick="runStep(5)">
+        <div class="step-num">5</div>
+        <div class="step-label">TRANSFER</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="grid">
+
+    <!-- Batch Certificate Card -->
+    <div class="card" id="batch-card">
+      <div class="batch-visual">
+        <div class="batch-icon grade-golden" id="batch-icon">&#127810;</div>
+        <div class="batch-info">
+          <h3 id="batch-title">Awaiting Batch Mint</h3>
+          <p id="batch-subtitle">Run the demo to create a batch certificate</p>
+        </div>
+      </div>
+      <div class="card-header">
+        <h2>BATCH CERTIFICATE</h2>
+        <div class="card-badge badge-gold" id="attest-badge" style="display:none">ATTESTED</div>
+      </div>
+      <div class="card-body" id="batch-data">
+        <div class="data-row">
+          <span class="data-label">Status</span>
+          <span class="data-value">Waiting for demo start</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Producer Card -->
+    <div class="card" id="producer-card">
+      <div class="card-header">
+        <h2>PRODUCER</h2>
+        <div class="card-badge badge-green" id="producer-badge" style="display:none">REGISTERED</div>
+      </div>
+      <div class="card-body" id="producer-data">
+        <div class="data-row">
+          <span class="data-label">Status</span>
+          <span class="data-value">Not yet registered</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Provenance Chain Card -->
+    <div class="card" id="prov-card">
+      <div class="card-header">
+        <h2>PROVENANCE CHAIN</h2>
+        <div class="card-badge badge-blue" id="prov-count">0 EVENTS</div>
+      </div>
+      <div class="prov-chain" id="prov-chain">
+        <div style="padding: 40px 20px; text-align: center; color: var(--text-dim); font-size: 13px;">
+          Events will appear as the demo runs
+        </div>
+      </div>
+    </div>
+
+    <!-- Volume / Split Visual -->
+    <div class="card" id="volume-card">
+      <div class="card-header">
+        <h2>BATCH VOLUME</h2>
+        <div class="card-badge badge-orange" id="vol-badge">0 L</div>
+      </div>
+      <div class="card-body" id="volume-body">
+        <div style="text-align: center; padding: 20px; color: var(--text-dim); font-size: 13px;">
+          Batch volume tracking starts after mint
+        </div>
+      </div>
+    </div>
+
+    <!-- Console Output -->
+    <div class="card grid-full">
+      <div class="console">
+        <div class="console-header">
+          <div class="console-dot" style="background: var(--red)"></div>
+          <div class="console-dot" style="background: var(--gold)"></div>
+          <div class="console-dot" style="background: var(--green)"></div>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-dim); margin-left: 8px;">Transaction Log</span>
+        </div>
+        <div class="console-body" id="console">
+          <div class="log-line log-dim">MapleSyrup.sol -- Superteam Canada Demo</div>
+          <div class="log-line log-dim">Click "Run Demo" or step through individually.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Action Bar -->
+  <div class="action-bar">
+    <button class="btn btn-primary" id="run-btn" onclick="runFullDemo()">&#9654; Run Full Demo</button>
+    <button class="btn btn-secondary" onclick="resetDemo()">&#8635; Reset</button>
+  </div>
+
+</main>
+
+<footer>
+  MAPLE MINT PROTOCOL &middot; BUILT ON SOLANA &middot; SUPERTEAM CANADA 2026
+</footer>
+
+<script>
+// ── Mock Data ───────────────────────────────────────────────────
+// This simulates on-chain state for the visual demo.
+// When connected to devnet, replace with real Anchor client calls.
+
+const MOCK = {
+  programId: '4y2j2cAZvcKTFceMnHo4ddNpsuWNSANp567UBp3vyLNt',
+  producer: {
+    name: 'Ferme Vaillancourt',
+    region: 'Quebec',
+    wallet: 'FrMe...court',
+    pda: 'Prod...abc1',
+    registeredAt: null,
+  },
+  batch: {
+    name: 'Lot 47 - Spring Gold',
+    grade: 0,
+    gradeLabel: 'No.1 Golden Delicate',
+    gradeAttested: false,
+    volume: 500,
+    season: 'Spring 2026',
+    lotId: 'QC-2026-047',
+    fedLotId: 'FPAQ-2026-04700',
+    owner: 'FrMe...court',
+    ownerLabel: 'Producer',
+    pda: 'Btch...xyz0',
+    mintedAt: null,
+    transfers: 0,
+    parentBatch: null,
+  },
+  child: {
+    name: 'Lot 47-A (Split)',
+    volume: 200,
+    pda: 'Btch...xyz1',
+  },
+  distributor: {
+    wallet: 'Dist...r001',
+  },
+  oracle: {
+    wallet: 'Orac...le01',
+  },
+  treasury: {
+    wallet: 'Tres...ury1',
+  },
+};
+
+let currentStep = 0;
+let provenanceEvents = [];
+
+function fakeTxSig() {
+  const chars = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  let s = '';
+  for (let i = 0; i < 44; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+
+function fakeAddr() {
+  const chars = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  let s = '';
+  for (let i = 0; i < 44; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+
+function log(text, cls = '') {
+  const el = document.getElementById('console');
+  const line = document.createElement('div');
+  line.className = `log-line ${cls}`;
+  line.textContent = text;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+function updatePipeline() {
+  for (let i = 1; i <= 5; i++) {
+    const node = document.getElementById(`step-${i}`);
+    const arrow = document.getElementById(`arrow-${i}`);
+    node.classList.remove('active', 'done');
+    if (arrow) arrow.classList.remove('done');
+
+    if (i < currentStep) {
+      node.classList.add('done');
+      if (arrow) arrow.classList.add('done');
+    } else if (i === currentStep) {
+      node.classList.add('active');
+    }
+  }
+}
+
+function addProvEvent(type, action, detail) {
+  const now = new Date();
+  const tx = fakeTxSig();
+  provenanceEvents.push({ type, action, detail, time: now, tx });
+
+  const chain = document.getElementById('prov-chain');
+  if (provenanceEvents.length === 1) chain.innerHTML = '';
+
+  const entry = document.createElement('div');
+  entry.className = 'prov-entry';
+  entry.innerHTML = `
+    <div class="prov-dot ${type}"></div>
+    <div class="prov-content">
+      <div class="prov-action">${action}</div>
+      <div class="prov-detail">${detail}</div>
+      <div class="prov-time">${now.toISOString()}</div>
+      <div class="prov-tx" title="${tx}">tx: ${tx.slice(0, 16)}...</div>
+    </div>
+  `;
+  chain.appendChild(entry);
+
+  document.getElementById('prov-count').textContent = `${provenanceEvents.length} EVENT${provenanceEvents.length > 1 ? 'S' : ''}`;
+}
+
+// ── Step Handlers ───────────────────────────────────────────────
+
+function step1_register() {
+  MOCK.producer.registeredAt = new Date();
+  MOCK.producer.wallet = fakeAddr();
+  MOCK.producer.pda = fakeAddr();
+
+  log('');
+  log('[1] register_producer("Ferme Vaillancourt", "Quebec")', 'log-info');
+  log(`    Producer PDA: ${MOCK.producer.pda}`, 'log-dim');
+  log('    Status: REGISTERED', 'log-success');
+
+  document.getElementById('producer-badge').style.display = '';
+  document.getElementById('producer-data').innerHTML = `
+    <div class="data-row">
+      <span class="data-label">Name</span>
+      <span class="data-value">${MOCK.producer.name}</span>
+    </div>
+    <div class="data-row">
+      <span class="data-label">Region</span>
+      <span class="data-value">${MOCK.producer.region}</span>
+    </div>
+    <div class="data-row">
+      <span class="data-label">Wallet</span>
+      <span class="data-value truncate">${MOCK.producer.wallet}</span>
+    </div>
+    <div class="data-row">
+      <span class="data-label">PDA</span>
+      <span class="data-value truncate">${MOCK.producer.pda}</span>
+    </div>
+    <div class="data-row">
+      <span class="data-label">Registered</span>
+      <span class="data-value">${MOCK.producer.registeredAt.toISOString().slice(0, 19)}</span>
+    </div>
+    <div class="data-row">
+      <span class="data-label">Batch Count</span>
+      <span class="data-value">0</span>
+    </div>
+  `;
+
+  addProvEvent('mint', 'Producer Registered', `${MOCK.producer.name} -- ${MOCK.producer.region}`);
+}
+
+function step2_mint() {
+  MOCK.batch.mintedAt = new Date();
+  MOCK.batch.pda = fakeAddr();
+  MOCK.batch.owner = MOCK.producer.wallet;
+
+  log('');
+  log('[2] mint_batch("Lot 47 - Spring Gold", Golden, 500L, Spring 2026)', 'log-info');
+  log(`    Batch PDA: ${MOCK.batch.pda}`, 'log-dim');
+  log('    Grade: No.1 Golden Delicate (unattested)', 'log-warn');
+  log('    Volume: 500 liters', 'log-dim');
+  log('    Status: MINTED', 'log-success');
+
+  document.getElementById('batch-title').textContent = MOCK.batch.name;
+  document.getElementById('batch-subtitle').textContent = `${MOCK.batch.gradeLabel} -- ${MOCK.batch.volume}L -- ${MOCK.batch.season}`;
+
+  document.getElementById('batch-data').innerHTML = `
+    <div class="data-row">
+      <span class="data-label">Batch PDA</span>
+      <span class="data-value truncate">${MOCK.batch.pda}</span>
+    </div>
+    <div class="data-row">
+      <span class="data-label">Grade</span>
+      <span class="data-value">${MOCK.batch.gradeLabel}</span>
+    </div>
+    <div class="data-row">
+      <span class="data-label">Attested</span>
+      <span class="data-value" style="color: var(--red)">No</span>
+    </div>
+    <div class="data-row">
+      <span class="data-label">Volume</span>
+      <span class="data-value">${MOCK.batch.volume} L</span>
+    </div>
+    <div class="data-row">
+      <span class="data-label">Season</span>
+      <span class="data-value">${MOCK.batch.season}</span>
+    </div>
+    <div class="data-row">
+      <span class="data-label">Lot ID</span>
+      <span class="data-value">${MOCK.batch.lotId}</span>
+    </div>
+    <div class="data-row">
+      <span class="data-label">Federation ID</span>
+      <span class="data-value">${MOCK.batch.fedLotId}</span>
+    </div>
+    <div class="data-row">
+      <span class="data-label">Owner</span>
+      <span class="data-value truncate">${MOCK.batch.owner}</span>
+    </div>
+    <div class="data-row">
+      <span class="data-label">Transfers</span>
+      <span class="data-value">0</span>
+    </div>
+  `;
+
+  document.getElementById('vol-badge').textContent = '500 L';
+  document.getElementById('volume-body').innerHTML = `
+    <div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+        <span class="data-label">Lot 47 - Spring Gold</span>
+        <span style="color: var(--cream); font-family: 'JetBrains Mono', monospace; font-size: 13px;">500 L</span>
+      </div>
+      <div class="volume-bar">
+        <div class="volume-fill parent" style="width: 100%"></div>
+      </div>
+    </div>
+  `;
+
+  addProvEvent('mint', 'Batch Minted', `Lot 47 - Spring Gold -- 500L Golden Delicate -- ${MOCK.producer.name}`);
+}
+
+function step3_attest() {
+  MOCK.batch.gradeAttested = true;
+
+  log('');
+  log('[3] attest_grade(GoldenDelicate) -- Oracle signing', 'log-info');
+  log(`    Oracle: ${MOCK.oracle.wallet}`, 'log-dim');
+  log('    Grade: No.1 Golden Delicate -- VERIFIED', 'log-success');
+
+  document.getElementById('attest-badge').style.display = '';
+
+  // Update the Attested row
+  const rows = document.querySelectorAll('#batch-data .data-row');
+  rows[2].querySelector('.data-value').textContent = 'Yes';
+  rows[2].querySelector('.data-value').style.color = 'var(--green)';
+
+  addProvEvent('attest', 'Grade Attested', `Oracle verified: No.1 Golden Delicate (CFIA standard)`);
+}
+
+function step4_split() {
+  MOCK.batch.volume = 300;
+  MOCK.child.pda = fakeAddr();
+
+  log('');
+  log('[4] split_batch("Lot 47-A (Split)", 200L)', 'log-info');
+  log(`    Parent: 500L -> 300L`, 'log-warn');
+  log(`    Child PDA: ${MOCK.child.pda}`, 'log-dim');
+  log(`    Child: 200L (inherited: Golden Delicate, attested)`, 'log-dim');
+  log('    Status: SPLIT COMPLETE', 'log-success');
+
+  // Update batch card volume
+  const rows = document.querySelectorAll('#batch-data .data-row');
+  rows[3].querySelector('.data-value').textContent = '300 L (was 500)';
+
+  document.getElementById('vol-badge').textContent = '300 + 200 L';
+  document.getElementById('volume-body').innerHTML = `
+    <div class="split-visual">
+      <div class="split-block parent">
+        <div class="split-vol" style="color: var(--gold);">300<span style="font-family: 'DM Sans'; font-size: 14px; color: var(--text-dim);"> L</span></div>
+        <div class="split-label">PARENT (Lot 47)</div>
+      </div>
+      <div class="split-arrow">&#8592; split &#8594;</div>
+      <div class="split-block child">
+        <div class="split-vol" style="color: var(--orange);">200<span style="font-family: 'DM Sans'; font-size: 14px; color: var(--text-dim);"> L</span></div>
+        <div class="split-label">CHILD (Lot 47-A)</div>
+      </div>
+    </div>
+    <div style="padding: 0 14px 14px;">
+      <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
+        <span class="data-label">Parent</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--gold);">300 L / 500 L</span>
+      </div>
+      <div class="volume-bar">
+        <div class="volume-fill parent" style="width: 60%"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px; margin: 10px 0 4px;">
+        <span class="data-label">Child (inherited grade + attestation)</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--orange);">200 L</span>
+      </div>
+      <div class="volume-bar">
+        <div class="volume-fill child" style="width: 40%"></div>
+      </div>
+    </div>
+  `;
+
+  addProvEvent('split', 'Batch Split', `500L &#8594; 300L (parent) + 200L (child "Lot 47-A"). Grade and attestation inherited.`);
+}
+
+function step5_transfer() {
+  MOCK.batch.owner = MOCK.distributor.wallet;
+  MOCK.batch.ownerLabel = 'Distributor';
+  MOCK.batch.transfers = 1;
+
+  log('');
+  log('[5] transfer_batch() -- Producer to Distributor', 'log-info');
+  log(`    From: ${MOCK.producer.wallet.slice(0, 12)}... (Producer)`, 'log-dim');
+  log(`    To:   ${MOCK.distributor.wallet} (Distributor)`, 'log-dim');
+  log('    ProvenanceRecord created (immutable)', 'log-dim');
+  log('    Status: TRANSFERRED', 'log-success');
+
+  // Update owner in batch card
+  const rows = document.querySelectorAll('#batch-data .data-row');
+  rows[7].querySelector('.data-value').textContent = `${MOCK.distributor.wallet}`;
+  rows[7].querySelector('.data-value').style.color = 'var(--blue)';
+  rows[8].querySelector('.data-value').textContent = '1';
+
+  addProvEvent('transfer', 'Ownership Transferred', `Custody: ${MOCK.producer.name} &#8594; Distributor. Immutable provenance record logged on-chain.`);
+
+  // Final summary
+  log('');
+  log('========================================', 'log-success');
+  log('  DEMO COMPLETE', 'log-success');
+  log('  REGISTER > MINT > ATTEST > SPLIT > TRANSFER', 'log-success');
+  log('  Full supply chain flow on Solana.', 'log-success');
+  log('========================================', 'log-success');
+}
+
+// ── Orchestration ───────────────────────────────────────────────
+
+const steps = [null, step1_register, step2_mint, step3_attest, step4_split, step5_transfer];
+
+function runStep(n) {
+  if (n !== currentStep + 1) return;
+  currentStep = n;
+  updatePipeline();
+  steps[n]();
+  if (currentStep >= 5) {
+    document.getElementById('run-btn').disabled = true;
+    document.getElementById('run-btn').innerHTML = '&#10003; Demo Complete';
+  }
+}
+
+async function runFullDemo() {
+  document.getElementById('run-btn').disabled = true;
+  document.getElementById('run-btn').innerHTML = '&#9654; Running...';
+
+  for (let i = currentStep + 1; i <= 5; i++) {
+    await new Promise(r => setTimeout(r, 1200));
+    runStep(i);
+  }
+}
+
+function resetDemo() {
+  currentStep = 0;
+  provenanceEvents = [];
+  updatePipeline();
+
+  document.getElementById('run-btn').disabled = false;
+  document.getElementById('run-btn').innerHTML = '&#9654; Run Full Demo';
+  document.getElementById('attest-badge').style.display = 'none';
+  document.getElementById('producer-badge').style.display = 'none';
+  document.getElementById('prov-count').textContent = '0 EVENTS';
+
+  document.getElementById('batch-title').textContent = 'Awaiting Batch Mint';
+  document.getElementById('batch-subtitle').textContent = 'Run the demo to create a batch certificate';
+  document.getElementById('batch-data').innerHTML = '<div class="data-row"><span class="data-label">Status</span><span class="data-value">Waiting for demo start</span></div>';
+  document.getElementById('producer-data').innerHTML = '<div class="data-row"><span class="data-label">Status</span><span class="data-value">Not yet registered</span></div>';
+  document.getElementById('prov-chain').innerHTML = '<div style="padding: 40px 20px; text-align: center; color: var(--text-dim); font-size: 13px;">Events will appear as the demo runs</div>';
+  document.getElementById('vol-badge').textContent = '0 L';
+  document.getElementById('volume-body').innerHTML = '<div style="text-align: center; padding: 20px; color: var(--text-dim); font-size: 13px;">Batch volume tracking starts after mint</div>';
+
+  document.getElementById('console').innerHTML = `
+    <div class="log-line log-dim">MapleSyrup.sol -- Superteam Canada Demo</div>
+    <div class="log-line log-dim">Click "Run Demo" or step through individually.</div>
+  `;
+
+  MOCK.batch.gradeAttested = false;
+  MOCK.batch.volume = 500;
+  MOCK.batch.transfers = 0;
+  MOCK.batch.owner = '';
+  MOCK.batch.ownerLabel = 'Producer';
+}
+</script>
+</body>
+</html>
